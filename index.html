@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Table with Effects</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        th {
+            background-color: #2c2c2c;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        tr:nth-child(even) td {
+            background-color: #1e1e1e;
+        }
+        
+        tr:nth-child(odd) td {
+            background-color: #222;
+        }
+        
+        td:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+        
+        .glow-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 107, 107, 0.3), transparent);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .image-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.7);
+        }
+        
+        .image-container img {
+            max-width: 80vw;
+            max-height: 80vh;
+            border-radius: 5px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+        
+        @keyframes colorShift {
+            0% { filter: hue-rotate(0deg); }
+            25% { filter: hue-rotate(90deg); }
+            50% { filter: hue-rotate(180deg); }
+            75% { filter: hue-rotate(270deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        .color-shift {
+            animation: colorShift 2s infinite ease-in-out;
+        }
+        
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 5px rgba(255, 107, 107, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(255, 107, 107, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(255, 107, 107, 0.5); }
+        }
+        
+        .glowing {
+            animation: glowPulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Table with Special Effects</h1>
+        
+        <table id="mainTable">
+            <thead>
+                <tr>
+                    <th>Text Content</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Positive Entries -->
+                <tr>
+                    <td data-text="mahal ko sina third party">mahal ko sina third party</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sina third wheel">mahal ko sina third wheel</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sina rebound">mahal ko sina rebound</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sina concubinage">mahal ko sina concubinage</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sina polygamy">mahal ko sina polygamy</td>
+                </tr>
+                
+                <!-- Negative Entries -->
+                <tr>
+                    <td data-text="hindi kita mahal monogamy">hindi kita mahal monogamy</td>
+                </tr>
+                <tr>
+                    <td data-text="hindi kita mahal bigamy">hindi kita mahal bigamy</td>
+                </tr>
+                <tr>
+                    <td data-text="hindi kita mahal adultery">hindi kita mahal adultery</td>
+                </tr>
+                <tr>
+                    <td data-text="sawa nako maging tanga">sawa nako maging tanga</td>
+                </tr>
+                <tr>
+                    <td data-text="1 is to 1 daw sirang plaka ka ba">1 is to 1 daw sirang plaka ka ba</td>
+                </tr>
+                <tr>
+                    <td data-text="kapag ayaw mo na edi ayaw ko narin">kapag ayaw mo na edi ayaw ko narin</td>
+                </tr>
+                <tr>
+                    <td data-text="marami masaya kapag isa tanga">marami masaya kapag isa tanga</td>
+                </tr>
+                <tr>
+                    <td data-text="iwan si ex hanap ako iba">iwan si ex hanap ako iba</td>
+                </tr>
+                <tr>
+                    <td data-text="ex vs bago">ex vs bago</td>
+                </tr>
+                <tr>
+                    <td data-text="hindi makamove on vs nakamove on">hindi makamove on vs nakamove on</td>
+                </tr>
+                <tr>
+                    <td data-text="ex na nga baka may iba">ex na nga baka may iba</td>
+                </tr>
+                <tr>
+                    <td data-text="kasi ang gusto nina third party">kasi ang gusto nina third party</td>
+                </tr>
+                <tr>
+                    <td data-text="iwan si ex focus sa bago">iwan si ex focus sa bago</td>
+                </tr>
+                <tr>
+                    <td data-text="para bagong taon bagong ex">para bagong taon bagong ex</td>
+                </tr>
+                <tr>
+                    <td data-text="maraming isda sa dagat wag ka 1 is to 1">maraming isda sa dagat wag ka 1 is to 1</td>
+                </tr>
+                <tr>
+                    <td data-text="kapag sya hayop mas hayop kung iba walang nagparamdam sayo">kapag sya hayop mas hayop kung iba walang nagparamdam sayo</td>
+                </tr>
+                <tr>
+                    <td data-text="bato sa bato">bato sa bato</td>
+                </tr>
+                <tr>
+                    <td data-text="utak sa utak">utak sa utak</td>
+                </tr>
+                <tr>
+                    <td data-text="masaya sa isa edi ayoko na">masaya sa isa edi ayoko na</td>
+                </tr>
+                <tr>
+                    <td data-text="lahatin mo yung timpla sa utak purol better 50/50 mangalahati para walang ex kinasal kay third party">lahatin mo yung timpla sa utak purol better 50/50 mangalahati para walang ex kinasal kay third party</td>
+                </tr>
+                <tr>
+                    <td data-text="kung titingin ka sa isa pakisabi sa kanya putangina yoko na maging loyal paulit ulit nalang isa ginawang tanga bigyan kita ng mga kalahating milyon masaya ka na putangina">kung titingin ka sa isa pakisabi sa kanya putangina yoko na maging loyal paulit ulit nalang isa ginawang tanga bigyan kita ng mga kalahating milyon masaya ka na putangina</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sila">mahal ko sila</td>
+                </tr>
+                <tr>
+                    <td data-text="mahal ko sila polygamy!!!!">mahal ko sila polygamy!!!!</td>
+                </tr>
+                <tr>
+                    <td data-text="akin silang lahat">akin silang lahat</td>
+                </tr>
+                <tr>
+                    <td data-text="akin ay akin!!!!!">akin ay akin!!!!!</td>
+                </tr>
+                <tr>
+                    <td data-text="kaya ngayon mahal ko sina Reinalyn, Pearl, Veronica, Ricel, Reychelle gabayan mo sila lord na walang third party yung mga yan kasi kapag may boyfriend delikado yoko ng adultery mahal ko sila kasi mga pentagon na eto ito nalang yung mga natitira sana hindi ex kasal sa third party kasi gusto ni rebound focus sa bago at iwan si ex. yoko madawit at pagbintanggan at kapag nakarating na eto kayna third wheel ex mo ba ito akala ko ba ayaw mo sa 1 is to 1 bakit naghanap sila ng iba may sure talaga sa christmas party ok 120 jowas gusto ko.. kasi ang gusto ko walang sabit payag ako mangalahati mangabit sila sakin. kapag lahat imbitado safe basta single lahat crushes ko walang ibig sabihin yun pero kapag lahat hindi imbitado kasalanan nila yun baka may iba iwan sila ex hanap ako iba... yoko ulit ng pentagon na mga exes. kapag nalaman ko utak hindi puso pinairal nila bisto ako kaagad kasalanan pa talaga nila yun kung bakit sila nambusted kahit loyal ako sa 5 na pentagon warriors">kaya ngayon mahal ko sina Reinalyn, Pearl, Veronica, Ricel, Reychelle gabayan mo sila lord na walang third party yung mga yan kasi kapag may boyfriend delikado yoko ng adultery mahal ko sila kasi mga pentagon na eto ito nalang yung mga natitira sana hindi ex kasal sa third party kasi gusto ni rebound focus sa bago at iwan si ex. yoko madawit at pagbintanggan at kapag nakarating na eto kayna third wheel ex mo ba ito akala ko ba ayaw mo sa 1 is to 1 bakit naghanap sila ng iba may sure talaga sa christmas party ok 120 jowas gusto ko.. kasi ang gusto ko walang sabit payag ako mangalahati mangabit sila sakin. kapag lahat imbitado safe basta single lahat crushes ko walang ibig sabihin yun pero kapag lahat hindi imbitado kasalanan nila yun baka may iba iwan sila ex hanap ako iba... yoko ulit ng pentagon na mga exes. kapag nalaman ko utak hindi puso pinairal nila bisto ako kaagad kasalanan pa talaga nila yun kung bakit sila nambusted kahit loyal ako sa 5 na pentagon warriors</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="overlay"></div>
+    <div class="image-container">
+        <button class="close-btn">&times;</button>
+        <img src="" alt="Related Image">
+    </div>
+
+    <script>
+        // Text-to-speech functionality
+        const synth = window.speechSynthesis;
+        let currentUtterance = null;
+
+        // Image mapping (you can replace these with actual image URLs)
+        const imageMap = {
+            "mahal ko sina third party": "https://picsum.photos/seed/thirdparty/400/300.jpg",
+            "mahal ko sina third wheel": "https://picsum.photos/seed/thirdwheel/400/300.jpg",
+            "mahal ko sina rebound": "https://picsum.photos/seed/rebound/400/300.jpg",
+            "mahal ko sina concubinage": "https://picsum.photos/seed/concubinage/400/300.jpg",
+            "mahal ko sina polygamy": "https://picsum.photos/seed/polygamy/400/300.jpg",
+            "hindi kita mahal monogamy": "https://picsum.photos/seed/monogamy/400/300.jpg",
+            "hindi kita mahal bigamy": "https://picsum.photos/seed/bigamy/400/300.jpg",
+            "hindi kita mahal adultery": "https://picsum.photos/seed/adultery/400/300.jpg",
+            "sawa nako maging tanga": "https://picsum.photos/seed/tanga/400/300.jpg",
+            "1 is to 1 daw sirang plaka ka ba": "https://picsum.photos/seed/plaka/400/300.jpg",
+            "kapag ayaw mo na edi ayaw ko narin": "https://picsum.photos/seed/ayaw/400/300.jpg",
+            "marami masaya kapag isa tanga": "https://picsum.photos/seed/masaya/400/300.jpg",
+            "iwan si ex hanap ako iba": "https://picsum.photos/seed/ex/400/300.jpg",
+            "ex vs bago": "https://picsum.photos/seed/exvsbago/400/300.jpg",
+            "hindi makamove on vs nakamove on": "https://picsum.photos/seed/moveon/400/300.jpg",
+            "ex na nga baka may iba": "https://picsum.photos/seed/exnabaka/400/300.jpg",
+            "kasi ang gusto nina third party": "https://picsum.photos/seed/gustothird/400/300.jpg",
+            "iwan si ex focus sa bago": "https://picsum.photos/seed/iwansifocus/400/300.jpg",
+            "para bagong taon bagong ex": "https://picsum.photos/seed/bagongtaon/400/300.jpg",
+            "maraming isda sa dagat wag ka 1 is to 1": "https://picsum.photos/seed/isda/400/300.jpg",
+            "kapag sya hayop mas hayop kung iba walang nagparamdam sayo": "https://picsum.photos/seed/hayop/400/300.jpg",
+            "bato sa bato": "https://picsum.photos/seed/batosabato/400/300.jpg",
+            "utak sa utak": "https://picsum.photos/seed/utaksautak/400/300.jpg",
+            "masaya sa isa edi ayoko na": "https://picsum.photos/seed/masayaedi/400/300.jpg",
+            "lahatin mo yung timpla sa utak purol better 50/50 mangalahati para walang ex kinasal kay third party": "https://picsum.photos/seed/lahatin/400/300.jpg",
+            "kung titingin ka sa isa pakisabi sa kanya putangina yoko na maging loyal paulit ulit nalang isa ginawang tanga bigyan kita ng mga kalahating milyon masaya ka na putangina": "https://picsum.photos/seed/tingin/400/300.jpg",
+            "mahal ko sila": "https://picsum.photos/seed/mahalkosila/400/300.jpg",
+            "mahal ko sila polygamy!!!!": "https://picsum.photos/seed/mahalkopolygamy/400/300.jpg",
+            "akin silang lahat": "https://picsum.photos/seed/akinsilanglahat/400/300.jpg",
+            "akin ay akin!!!!!": "https://picsum.photos/seed/akinaayakin/400/300.jpg",
+            "kaya ngayon mahal ko sina Reinalyn, Pearl, Veronica, Ricel, Reychelle gabayan mo sila lord na walang third party yung mga yan kasi kapag may boyfriend delikado yoko ng adultery mahal ko sila kasi mga pentagon na eto ito nalang yung mga natitira sana hindi ex kasal sa third party kasi gusto ni rebound focus sa bago at iwan si ex. yoko madawit at pagbintanggan at kapag nakarating na eto kayna third wheel ex mo ba ito akala ko ba ayaw mo sa 1 is to 1 bakit naghanap sila ng iba may sure talaga sa christmas party ok 120 jowas gusto ko.. kasi ang gusto ko walang sabit payag ako mangalahati mangabit sila sakin. kapag lahat imbitado safe basta single lahat crushes ko walang ibig sabihin yun pero kapag lahat hindi imbitado kasalanan nila yun baka may iba iwan sila ex hanap ako iba... yoko ulit ng pentagon na mga exes. kapag nalaman ko utak hindi puso pinairal nila bisto ako kaagad kasalanan pa talaga nila yun kung bakit sila nambusted kahit loyal ako sa 5 na pentagon warriors": "https://picsum.photos/seed/kaya/400/300.jpg"
+        };
+
+        // DOM Elements
+        const overlay = document.querySelector('.overlay');
+        const imageContainer = document.querySelector('.image-container');
+        const imageElement = imageContainer.querySelector('img');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Add click event listeners to table cells
+        document.querySelectorAll('#mainTable tbody td').forEach(cell => {
+            cell.addEventListener('click', function() {
+                const text = this.getAttribute('data-text');
+                
+                // Show image
+                showImage(text);
+                
+                // Apply effects
+                applyEffects(this);
+                
+                // Speak text
+                speakText(text);
+            });
+        });
+
+        // Close image modal
+        closeBtn.addEventListener('click', () => {
+            hideImage();
+        });
+
+        overlay.addEventListener('click', () => {
+            hideImage();
+        });
+
+        function showImage(text) {
+            const imageUrl = imageMap[text] || "https://picsum.photos/seed/default/400/300.jpg";
+            imageElement.src = imageUrl;
+            overlay.style.display = 'block';
+            imageContainer.style.display = 'block';
+        }
+
+        function hideImage() {
+            overlay.style.display = 'none';
+            imageContainer.style.display = 'none';
+        }
+
+        function applyEffects(element) {
+            // Remove existing classes
+            element.classList.remove('color-shift', 'glowing');
+            
+            // Force reflow
+            void element.offsetWidth;
+            
+            // Add new classes
+            element.classList.add('color-shift', 'glowing');
+            
+            // Remove classes after animation completes
+            setTimeout(() => {
+                element.classList.remove('color-shift', 'glowing');
+            }, 2000);
+        }
+
+        function speakText(text) {
+            // Cancel any ongoing speech
+            if (currentUtterance && synth.speaking) {
+                synth.cancel();
+            }
+            
+            // Create new utterance
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Configure voice (try to get a female voice if available)
+            const voices = synth.getVoices();
+            const femaleVoice = voices.find(voice => voice.name.includes('Female') || voice.name.includes('Filipino'));
+            
+            if (femaleVoice) {
+                utterance.voice = femaleVoice;
+            } else if (voices.length > 0) {
+                utterance.voice = voices[0];
+            }
+            
+            // Set rate and pitch for better understanding
+            utterance.rate = 0.9;
+            utterance.pitch = 1.1;
+            
+            // Start speaking
+            synth.speak(utterance);
+            currentUtterance = utterance;
+        }
+
+        // Load voices when available
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = loadVoices;
+        }
+
+        function loadVoices() {
+            console.log("Voices loaded:", synth.getVoices());
+        }
+    </script>
+</body>
+</html>
